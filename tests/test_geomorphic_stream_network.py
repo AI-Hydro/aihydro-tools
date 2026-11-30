@@ -133,3 +133,31 @@ def test_end_to_end_with_the_real_producer_and_no_staged_network(monkeypatch):
                                   "flowpath_unavailable:flowdir_not_staged"]
     assert d["stream_network"]["delineation_method_used"] == "nldi_comid"
     assert d["stream_network"]["stream_network_threshold_km2"] == 25.0
+
+
+def test_pre_2_13_cached_slot_is_not_served(monkeypatch):
+    """A slot written before 2.13 (params without the schema key) holds stand-in values and must miss."""
+    import ai_hydro.analysis.geomorphic as gm
+    from aihydro_core.primitives.hashing import param_hash
+    from ai_hydro.mcp import tools_analysis as ta
+    from ai_hydro.session import HydroSession
+
+    _session("sn-stale-cache")
+    s = HydroSession.load("sn-stale-cache")
+    old_key = param_hash({"dem_resolution": 30})
+    s.put_result("geomorphic", "__legacy__", old_key, {"data": {"D_km_per_km2": 1.5, "STALE": True}, "meta": {}})
+    s.save()
+    calls = []
+    monkeypatch.setattr(gm, "extract_geomorphic_parameters_result",
+                        lambda **kw: (calls.append(1), _result(D_km_per_km2=0.2))[1])
+    out = _fn(ta.extract_geomorphic_parameters)(session_id="sn-stale-cache")
+    assert calls == [1] and "_cache_hit" not in out and out["data"]["D_km_per_km2"] == 0.2
+    again = _fn(ta.extract_geomorphic_parameters)(session_id="sn-stale-cache")
+    assert calls == [1] and again.get("_cache_hit") is True       # the new slot is served
+
+
+def test_merit_citations_are_registered_for_the_tool():
+    from ai_hydro.citations import BIBTEX_ENTRIES as CITATIONS, TOOL_CITATIONS
+    keys = TOOL_CITATIONS["extract_geomorphic_parameters"]
+    assert {"merit_basins", "merit_hydro"} <= set(keys) and "nhd_nhdplus" not in keys
+    assert all(k in CITATIONS for k in keys)

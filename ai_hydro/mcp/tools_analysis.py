@@ -1914,7 +1914,8 @@ def extract_geomorphic_parameters(
                 return _ferr
         elif feature is None and not geometry_geojson:
             _scoped = _active_registered_feature(session)     # see extract_hydrological_signatures
-        _cache_params = {"dem_resolution": dem_resolution}
+        # "stream_network" is a schema key: slots written before 2.13 hold the old estimated stream values and must miss.
+        _cache_params = {"dem_resolution": dem_resolution, "stream_network": "merit-v1"}
         if _scoped is not None:
             _cache_params["feature_geom"] = _feature_geom_key(_scoped)
             _fmeta = _scoped.metadata or {}
