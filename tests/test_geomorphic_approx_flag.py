@@ -69,3 +69,22 @@ def test_stand_in_keys_are_not_default_experiment_metrics_but_stay_selectable():
     assert not set(defaults) & set(KEYS), "no stand-in key may be a default"
     assert set(defaults) <= set(_TOOL_OUTPUT_KEYS["extract_geomorphic_parameters"])
     assert {"D_km_per_km2", "Slope_10_85_m_per_m"} <= set(_TOOL_OUTPUT_KEYS["extract_geomorphic_parameters"])
+
+
+def test_tool_labels_even_when_watershed_has_no_constants(monkeypatch):
+    """watershed < 0.4.8 has no APPROXIMATED_* attributes: the tool must still flag, not raise."""
+    import aihydro_watershed.characterize.geomorphic as wsg
+
+    import ai_hydro.analysis.geomorphic as gm
+    from ai_hydro.core import HydroMeta, HydroResult
+    from ai_hydro.mcp import tools_analysis as ta
+
+    monkeypatch.delattr(wsg, "APPROXIMATED_NO_STREAM_NETWORK", raising=False)
+    monkeypatch.delattr(wsg, "APPROXIMATED_STREAM_ATTRS", raising=False)
+    _session("approx-flag-no-consts")
+    monkeypatch.setattr(gm, "extract_geomorphic_parameters_result", lambda **kw: HydroResult(
+        data={"DA_km2": 50.0, "_units": {}}, meta=HydroMeta(tool="x", version="0")))
+    out = _fn(ta.extract_geomorphic_parameters)(session_id="approx-flag-no-consts")
+    assert not out.get("error"), out
+    assert out["data"]["quality_flags"] == ["APPROXIMATED_NO_STREAM_NETWORK"]
+    assert out["data"]["approximated_attrs"] == list(KEYS)
