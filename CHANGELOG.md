@@ -6,7 +6,21 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.13.0] - unreleased
+
+### BREAKING-VALUE: `extract_geomorphic_parameters` stream-network keys are measured from the MERIT-Basins network
+
+Needs `aihydro-watershed>=0.5,<0.6` and (`attributes` extra) `aihydro-lsh>=0.5,<0.6`. `D_km_per_km2`, `Rn`, `C_km2_per_km`, `Rf`, `Cf_per_km2`, `MCh_km`, `Cs_m_per_m`, `Slope_10_85_m_per_m`, `HKR` and `G_Gray` were empirical stand-ins until 2.12.1 (labelled `APPROXIMATED_NO_STREAM_NETWORK`). They are now computed from MERIT-Basins reaches and a MERIT Hydro longest flow path, or are `null` with a reason. **Every value of these keys changes**; sessions, experiment tables and evidence packages that hold the old numbers (for example anything pinned to tools 2.10.0 through 2.12.1) keep stand-in values and must be recomputed before they are quoted. MERIT-Basins starts a reach at about 25 km2 of upstream area, so D, Cf, C, Rf and Rn are far lower than NHD-based densities and are `null` (`BELOW_NETWORK_THRESHOLD`) for small basins.
+
+- **Tool.** `extract_geomorphic_parameters` passes the delineation method of the session watershed (`method_used`; a registered feature's own `method_used`/`delineation_method` metadata; unknown for a `geometry_geojson` override) to the producer. `data.stream_network` records `stream_network_source`, `stream_network_threshold_km2`, `flowpath_source`, `clip_rule`, `n_reaches`, `delineation_method_used`; `data.quality_flags` carry `STREAM_NETWORK_TIER_MISMATCH` (basin delineated by a non-MERIT method, for example NLDI; the MERIT network is still used, owner decision D2), `STREAM_NETWORK_TIER_UNKNOWN`, `BELOW_NETWORK_THRESHOLD`, `stream_network_unavailable:<reason>`, `flowpath_unavailable:<reason>`, beside `RELIEF_UNAVAILABLE`. The tool-side stand-in labelling (`stream_metrics_flag`, `approximated_attrs`, `APPROXIMATED_NO_STREAM_NETWORK`) is removed.
+- **Data.** The first call per MERIT region stages `rivers##.db` and `flowdir##.tif` under the existing MERIT auto-stage policy (`AIHYDRO_MERIT_AUTO_STAGE=never` disables it; then the keys are `null` with `stream_network_unavailable:rivers_not_staged`). The flow path needs pyflwdir (the `delineation` extra); without it `flowpath_unavailable:pyflwdir_not_installed`. Non-commercial, share-alike licence (as for the MERIT hybrid tier).
+- **Experiment defaults unchanged.** `D_km_per_km2` and `Slope_10_85_m_per_m` stay out of the default metrics (owner decision D1, 2.12.1); whether to restore them now that they are measured is an owner decision. Both remain selectable.
+- **Citations.** `TOOL_CITATIONS["extract_geomorphic_parameters"]` no longer lists `nhd_nhdplus` (NHD is not used). MERIT-Basins / MERIT Hydro have no registry entry yet; adding one needs a cite-verify pass.
+- Tests: `tests/test_geomorphic_stream_network.py` (replaces `tests/test_geomorphic_approx_flag.py`).
+
 ## [2.12.1] - unreleased
+
+_Superseded by 2.13.0, which computes these keys and removes the label._
 
 ### Changed: ten geomorphic keys labelled as empirical stand-ins (no value change); two leave the default experiment metrics
 

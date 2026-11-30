@@ -137,9 +137,9 @@ _TOOL_METRICS: dict[str, list[str]] = {
         "flow_variability", "high_q_freq", "low_q_freq",
         "slope_fdc", "stream_elas",
     ],
-    # D_km_per_km2 and Slope_10_85_m_per_m are not defaults: they are empirical stand-ins (no stream
-    # network, flagged APPROXIMATED_NO_STREAM_NETWORK) until the network-based metrics replace them.
-    # They stay selectable: pass them in ``metrics`` explicitly.
+    # D_km_per_km2 and Slope_10_85_m_per_m are not defaults (owner decision D1). Since aihydro-watershed 0.5 they are
+    # measured (MERIT-Basins network, ~25 km2 initiation; NaN for small basins), but putting them back among the
+    # defaults is a separate owner call. They stay selectable: pass them in ``metrics`` explicitly.
     "extract_geomorphic_parameters": [
         "DA_km2", "Re", "H_m", "Rc",
     ],

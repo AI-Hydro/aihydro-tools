@@ -185,7 +185,7 @@ TOOL_CITATIONS: dict[str, list[str]] = {
     "delineate_watershed":             ["nhd_nhdplus", "usgs_3dep"],
     "fetch_streamflow_data":           ["usgs_nwis"],
     "extract_hydrological_signatures": ["usgs_nwis"],
-    "extract_geomorphic_parameters":   ["usgs_3dep", "nhd_nhdplus"],
+    "extract_geomorphic_parameters":   ["usgs_3dep"],  # MERIT-Basins / MERIT Hydro: no registry entry yet (needs cite-verify)
     "compute_twi":                     ["usgs_3dep"],
     "create_cn_grid":                  ["nlcd2021", "usgs_3dep"],
     "fetch_forcing_data":              ["abatzoglou2013gridmet"],

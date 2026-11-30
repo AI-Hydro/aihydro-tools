@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aihydro-tools"
-version = "2.12.1"
+version = "2.13.0"
 description = "AI-Hydro: hydrological research tools as an MCP server for AI agents"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -50,9 +50,10 @@ dependencies = [
     # Wave A3: delineation + characterization carve-out (shims in analysis/ and data/).
     # Install locally with: pip install -e /path/to/aihydro-watershed
     # >=0.4.7: delineate_from_point(gauge_id=, lookup_reported_area=), area_check / reliability_state keys (0.4.6),
-    # and the area check on NLDI-served results (0.4.7). >=0.4.8: the APPROXIMATED_NO_STREAM_NETWORK
-    # flag and constants (the ten stream-network keys are empirical stand-ins).
-    "aihydro-watershed>=0.4.8,<0.5",
+    # and the area check on NLDI-served results (0.4.7). >=0.5: the ten stream-network keys are computed from the
+    # MERIT-Basins network and a MERIT Hydro longest flow path (BREAKING-VALUE), with delineation_method= and
+    # stream_network metadata/flags. The flow path needs pyflwdir (the `delineation` extra).
+    "aihydro-watershed>=0.5,<0.6",
     # Wave M0 modelling carve-out is optional until aihydro-modelling is published
     # on PyPI. The tools-side modelling modules are thin adapters and should keep
     # base `pip install aihydro-tools` resolvable without unpublished packages.
@@ -124,14 +125,15 @@ delineation = [
 # Registers its lsh_* tools through the `aihydro.tools` entry point. aihydro-lsh sits
 # between watershed and tools in the stack (core <- data <- watershed <- lsh <- tools),
 # so this extra points down, never up. >=0.4: lsh 0.3.0 requires aihydro-watershed<0.3
-# and cannot be installed beside this package (which needs watershed>=0.4.7,<0.5); lsh 0.4.0
-# carries the watershed 0.4 pin. >=0.4.1: shorter lsh_attributes description (under the 1500 cap),
+# and cannot be installed beside this package (which needs watershed>=0.5,<0.6); lsh 0.5.0
+# carries the watershed 0.5 pin (lsh 0.4.x pins watershed<0.5). >=0.4.1: shorter lsh_attributes description (under the 1500 cap),
 # the session_id argument that lets the call be sealed, outlet-based modelled flow.
-# >=0.4.4: per-key APPROXIMATED_NO_STREAM_NETWORK:<key> flags, report tags and the attr_quality_flags batch column.
+# >=0.5.0: the stream-network keys are measured (MERIT-Basins), with per-key flags, data_status["stream_network"] and the
+# attr_quality_flags batch column.
 # aihydro-data[stac]: topography/relief fetch a DEM; without Earth Engine credentials the only
 # DEM tiers are GLO30_STAC / GLO30_ELEMENT84, which need stackstac.
 attributes = [
-    "aihydro-lsh>=0.4.4,<0.5",
+    "aihydro-lsh>=0.5,<0.6",
     "aihydro-data[stac]>=0.2.9,<0.3",
 ]
 
