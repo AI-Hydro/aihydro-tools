@@ -8,7 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- **`show_html_preview` no longer says agent-written HTML runs cells inline.** The tool description claimed it "executes any .aihydro-cell Python cells inline", but the extension opens a file from a path as a static document (cells run only for a signed Learning Pack module, or a curated marketplace course or module the user has verified and allowed). The description now says so. Text only; no behaviour change.
+- **`show_html_preview` no longer says agent-written HTML runs cells inline.** The tool description claimed it "executes any .aihydro-cell Python cells inline", but the extension opens a file from a path as a static document (cells run only for a signed Learning Pack module, or a curated marketplace course or module the user has verified and allowed; an agent-written file opened from a path is always static). The description now says so. Text only; no behaviour change.
 
 ## [2.12.0] - 2026-11-18
 
