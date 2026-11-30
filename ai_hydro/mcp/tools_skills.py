@@ -31,11 +31,16 @@ def list_skills(
     composition, teaching, general.
     """
     try:
-        from ai_hydro.skills.registry import list_skills as _list
-        skills = _list(domain=domain, workspace_dir=workspace_dir)
+        from ai_hydro.skills.registry import list_skills_report as _report
+        from ai_hydro.skills.registry import _MAX_SKIPPED
+        skills, skipped = _report(domain=domain, workspace_dir=workspace_dir)
         return {
             "skills": skills,
             "n_skills": len(skills),
+            # SKILL.md files found on disk but not listed (bad YAML, missing
+            # required fields), each with the reason; capped.
+            "skipped": skipped[:_MAX_SKIPPED],
+            "n_skipped": len(skipped),
             "domain_filter": domain,
             "_note": (
                 "Use load_skill(name) to get the full workflow instructions. "
