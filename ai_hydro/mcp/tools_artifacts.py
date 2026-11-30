@@ -27,9 +27,13 @@ _PREVIEW_REQUESTS_DIR = home_path("preview-requests")
 @mcp.tool()
 def show_html_preview(file_path: str, title: str | None = None) -> dict:
     """
-    Open an HTML file in the AI-Hydro HTML Preview panel (executes any
-    .aihydro-cell Python cells inline). Use after writing a module via
-    the interactive-module-builder skill. file_path must be absolute.
+    Open an HTML file in the AI-Hydro HTML Preview panel as a static
+    document. Any .aihydro-cell Python cells in it do NOT run: the host
+    runs cells only for an installed signed Learning Pack module, or a
+    curated marketplace course/module that the user has verified and
+    allowed, never for a file opened from a path. Use after writing a
+    module via the interactive-module-builder skill to show the user the
+    result. file_path must be absolute.
     """
     try:
         abs_path = str(Path(file_path).expanduser().resolve())
