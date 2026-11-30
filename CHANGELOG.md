@@ -6,6 +6,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.12.1] - unreleased
+
+### Changed: ten geomorphic keys labelled as empirical stand-ins (no value change); two leave the default experiment metrics
+
+`D_km_per_km2`, `Rn`, `C_km2_per_km`, `Rf`, `Cf_per_km2`, `MCh_km`, `Cs_m_per_m`, `Slope_10_85_m_per_m`, `HKR` and `G_Gray` come from empirical stand-ins in aihydro-watershed (drainage density from relief, main-channel length 1.5 x basin length), not from a stream network. Values are unchanged.
+
+- `extract_geomorphic_parameters` appends `APPROXIMATED_NO_STREAM_NETWORK` to `data.quality_flags` (beside `RELIEF_UNAVAILABLE`) and sets `data.approximated_attrs` and `data.stream_metrics_flag` when the producer did not.
+- **Experiment defaults (owner decision D1, 2026-11-30).** `D_km_per_km2` and `Slope_10_85_m_per_m` are no longer in the default metrics of `extract_geomorphic_parameters` experiments (now `DA_km2`, `Re`, `H_m`, `Rc`). They are empirical stand-ins until network-derived metrics replace them; they remain selectable by passing them in `metrics`. An experiment that relied on the old defaults will have two fewer columns.
+- Pins: `aihydro-watershed>=0.4.8,<0.5` (the flag and constants), `aihydro-lsh>=0.4.4,<0.5` (the `attributes` extra: per-key flags, report tags, `attr_quality_flags` batch column).
+- Tests: `tests/test_geomorphic_approx_flag.py`.
+
 ## [2.12.0] - 2026-11-18
 
 ### Added

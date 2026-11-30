@@ -1972,6 +1972,17 @@ def extract_geomorphic_parameters(
             _qf = d["data"].setdefault("quality_flags", [])
             if "RELIEF_UNAVAILABLE" not in _qf:
                 _qf.append("RELIEF_UNAVAILABLE")
+        # The ten stream-network keys are empirical stand-ins (no network is extracted): label them, so a result
+        # from a stubbed or older producer is labelled too.
+        import aihydro_watershed.characterize.geomorphic as _wsg
+        _gd = d.get("data")
+        if isinstance(_gd, dict):
+            _qf = _gd.setdefault("quality_flags", [])
+            if _wsg.APPROXIMATED_NO_STREAM_NETWORK not in _qf:
+                _qf.append(_wsg.APPROXIMATED_NO_STREAM_NETWORK)
+            _gd.setdefault("stream_metrics_flag", _wsg.APPROXIMATED_NO_STREAM_NETWORK)
+            if not _gd.get("approximated_attrs"):
+                _gd["approximated_attrs"] = list(_wsg.APPROXIMATED_STREAM_ATTRS)
         _feature_cache_store(session, "geomorphic", _feature_id, _key, d,
                              citations=["usgs_3dep", "copernicus_glo30"])
         d["feature_id"] = _feature_id

@@ -1,6 +1,6 @@
 # Hosts the tools reach for soil tables (USDA Soil Data Access)
 
-For operators running with a network allow-list (a proxy or an egress firewall). Each statement names its source and the aihydro-watershed version it was read in. `aihydro-tools` accepts `aihydro-watershed>=0.4.7,<0.5`, so only the 0.4.5-and-later SDA behaviour below can occur on a fresh install; the 0.4.0 to 0.4.4 bullet is kept for environments that predate the floor.
+For operators running with a network allow-list (a proxy or an egress firewall). Each statement names its source and the aihydro-watershed version it was read in. `aihydro-tools` accepts `aihydro-watershed>=0.4.8,<0.5`, so only the 0.4.5-and-later SDA behaviour below can occur on a fresh install; the 0.4.0 to 0.4.4 bullet is kept for environments that predate the floor.
 
 ## USDA Soil Data Access (SDA)
 
