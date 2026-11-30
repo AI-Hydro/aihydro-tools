@@ -1861,12 +1861,14 @@ def extract_geomorphic_parameters(
     geometry_geojson: str | None = None,
 ) -> dict:
     """
-    Extract 28 geomorphic parameters (morphometry, relief, drainage network,
-    shape indices) from a 30m DEM. Works globally: uses USGS 3DEP inside CONUS
-    and Copernicus GLO-30 via aihydro-data everywhere else. Requires
-    delineate_watershed or delineate_watershed_from_point first.
-    Returns DA_km2, Lp_km, Lb_km, shape indices, hypsometric integral,
-    drainage density, stream-order metrics, etc.
+    Extract 28 geomorphic parameters (morphometry, relief, stream network,
+    shape indices) from a 30m DEM and the MERIT-Basins river network. Works
+    globally: uses USGS 3DEP inside CONUS and Copernicus GLO-30 via aihydro-data
+    everywhere else. Requires delineate_watershed or delineate_watershed_from_point
+    first. Returns DA_km2, Lp_km, Lb_km, shape indices, relief, and the stream keys
+    D_km_per_km2, Cf_per_km2, MCh_km, Cs_m_per_m, Slope_10_85_m_per_m (MERIT reaches
+    start at ~25 km2 upstream area, so densities are low; NaN, with a reason in
+    quality_flags, when the network or flow path is unavailable).
 
     Parameters
     ----------
@@ -1912,7 +1914,8 @@ def extract_geomorphic_parameters(
                 return _ferr
         elif feature is None and not geometry_geojson:
             _scoped = _active_registered_feature(session)     # see extract_hydrological_signatures
-        _cache_params = {"dem_resolution": dem_resolution}
+        # "stream_network" is a schema key: slots written before 2.13 hold the old estimated stream values and must miss.
+        _cache_params = {"dem_resolution": dem_resolution, "stream_network": "merit-v1"}
         if _scoped is not None:
             _cache_params["feature_geom"] = _feature_geom_key(_scoped)
             _fmeta = _scoped.metadata or {}
@@ -1956,12 +1959,22 @@ def extract_geomorphic_parameters(
                 outlet_lat = outlet_lat or 0.0
                 outlet_lon = outlet_lon or 0.0
 
+        # The stream-network keys use the MERIT-Basins network whatever delineated the basin. The method
+        # that did (the delineation result's ``method_used``) is recorded and compared with the network's
+        # tier; a basin whose method is not stored (``geometry_geojson`` override) is flagged unknown.
+        if _scoped is not None:
+            _method = (_scoped.metadata or {}).get("method_used") or (_scoped.metadata or {}).get("delineation_method")
+        elif geometry_geojson:
+            _method = None
+        else:
+            _method = ws_data.get("method_used")
         from ai_hydro.analysis.geomorphic import extract_geomorphic_parameters_result as _fn
         result = _fn(
             watershed_geojson=watershed_geojson,
             outlet_lat=outlet_lat,
             outlet_lon=outlet_lon,
             dem_resolution=dem_resolution,
+            delineation_method=_method,
         )
         d = _result_to_dict(result)
         # ``relief_flag`` is the one string-valued key in the parameter dict ("relief_unavailable:<reason>"):
@@ -1972,22 +1985,6 @@ def extract_geomorphic_parameters(
             _qf = d["data"].setdefault("quality_flags", [])
             if "RELIEF_UNAVAILABLE" not in _qf:
                 _qf.append("RELIEF_UNAVAILABLE")
-        # The ten stream-network keys are empirical stand-ins (no network is extracted): label them, so a result
-        # from a stubbed or older producer (watershed < 0.4.8, which has no constants) is labelled too.
-        import aihydro_watershed.characterize.geomorphic as _wsg
-        _approx_flag = getattr(_wsg, "APPROXIMATED_NO_STREAM_NETWORK", "APPROXIMATED_NO_STREAM_NETWORK")
-        _approx_attrs = getattr(_wsg, "APPROXIMATED_STREAM_ATTRS", (
-            "D_km_per_km2", "Rn", "C_km2_per_km", "Rf", "Cf_per_km2", "MCh_km",
-            "Cs_m_per_m", "Slope_10_85_m_per_m", "HKR", "G_Gray",
-        ))
-        _gd = d.get("data")
-        if isinstance(_gd, dict):
-            _qf = _gd.setdefault("quality_flags", [])
-            if _approx_flag not in _qf:
-                _qf.append(_approx_flag)
-            _gd.setdefault("stream_metrics_flag", _approx_flag)
-            if not _gd.get("approximated_attrs"):
-                _gd["approximated_attrs"] = list(_approx_attrs)
         _feature_cache_store(session, "geomorphic", _feature_id, _key, d,
                              citations=["usgs_3dep", "copernicus_glo30"])
         d["feature_id"] = _feature_id

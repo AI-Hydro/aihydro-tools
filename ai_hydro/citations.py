@@ -62,6 +62,25 @@ BIBTEX_ENTRIES: dict[str, str] = {
   note   = {Accessed via pynhd and aihydro-tools}
 }""",
 
+    "merit_basins": """\
+@misc{merit_basins,
+  author = {Lin, P. and others},
+  title  = {{MERIT-Basins}},
+  year   = {2019},
+  url    = {https://www.reachhydro.org/home/params/merit-basins},
+  note   = {Lin et al. 2019; full reference not verified offline. Accessed via aihydro-watershed}
+}""",
+
+    "merit_hydro": """\
+@misc{merit_hydro,
+  author = {Yamazaki, D. and others},
+  title  = {{MERIT Hydro}},
+  year   = {2019},
+  doi    = {10.1029/2019WR024873},
+  url    = {https://doi.org/10.1029/2019WR024873},
+  note   = {Yamazaki et al. 2019. Accessed via aihydro-watershed}
+}""",
+
     "usgs_3dep": """\
 @misc{usgs_3dep,
   author = {{U.S. Geological Survey}},
@@ -185,7 +204,7 @@ TOOL_CITATIONS: dict[str, list[str]] = {
     "delineate_watershed":             ["nhd_nhdplus", "usgs_3dep"],
     "fetch_streamflow_data":           ["usgs_nwis"],
     "extract_hydrological_signatures": ["usgs_nwis"],
-    "extract_geomorphic_parameters":   ["usgs_3dep", "nhd_nhdplus"],
+    "extract_geomorphic_parameters":   ["usgs_3dep", "merit_basins", "merit_hydro"],
     "compute_twi":                     ["usgs_3dep"],
     "create_cn_grid":                  ["nlcd2021", "usgs_3dep"],
     "fetch_forcing_data":              ["abatzoglou2013gridmet"],

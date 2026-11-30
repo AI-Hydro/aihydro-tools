@@ -1,6 +1,6 @@
 # Hosts the tools reach for soil tables (USDA Soil Data Access)
 
-For operators running with a network allow-list (a proxy or an egress firewall). Each statement names its source and the aihydro-watershed version it was read in. `aihydro-tools` accepts `aihydro-watershed>=0.4.8,<0.5`, so only the 0.4.5-and-later SDA behaviour below can occur on a fresh install; the 0.4.0 to 0.4.4 bullet is kept for environments that predate the floor.
+For operators running with a network allow-list (a proxy or an egress firewall). Each statement names its source and the aihydro-watershed version it was read in. `aihydro-tools` accepts `aihydro-watershed>=0.5,<0.6`, so only the 0.4.5-and-later SDA behaviour below can occur on a fresh install; the 0.4.0 to 0.4.4 bullet is kept for environments that predate the floor.
 
 ## USDA Soil Data Access (SDA)
 
@@ -19,3 +19,7 @@ Not verified here: whether NRCS documents `sdmdataaccess.sc.egov.usda.gov` and `
 - **Coverage.** From aihydro-watershed 0.4.7 the lookup and check run on every tier, NLDI-served results included. In 0.4.6 they did not run on NLDI-served results (the CONUS default); if a result ever lacks `area_check`, the `_note` and `meta.area_lookup.reason` say `AREA CHECK NOT PERFORMED`.
 - **When it is called.** Only by `delineate_watershed_from_point` when `gauge_id` is given, `verify_area` is true (the default) and no `expected_area_km2` is given. Without `gauge_id` nothing is requested. An allow-list that blocks the host makes the check `area_unverified` with the reason in `area_check.reason`; the delineation still succeeds. The call is recorded in the result's `meta.area_lookup`.
 - aihydro-tools has no code-level host allow-list or network-policy layer; `security_policy.yaml` classifies tools, not hosts. Nothing was added to any policy file.
+
+## MERIT-Basins / MERIT Hydro (stream-network keys of `extract_geomorphic_parameters`, 2.13.0)
+
+The first geomorphic call in a MERIT region can stage the vector set (`basins##.db`, `rivers##.db`, `megabasins.db`) and the flow direction (`flowdir##.tif`) from the pinned mirror (`mghydro.com/watersheds/data/`, SHA-256 verified): up to about 4 GB in one call, under the tiered auto-stage policy of aihydro-watershed (sets over the size limit are declined and the reason carries the policy's "confirm large download" message). Operators with an allow-list should allow that host or pre-stage the region. `AIHYDRO_MERIT_AUTO_STAGE=never` turns staging off; the stream-network keys are then `null` with `stream_network_unavailable:rivers_not_staged`.

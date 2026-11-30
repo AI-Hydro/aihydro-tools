@@ -336,7 +336,7 @@ def test_geomorphic_experiment_runs_each_features_own_polygon_and_outlet(world, 
     from ai_hydro.mcp.tools_session import register_feature
     seen = []
 
-    def stand_in(watershed_geojson, outlet_lat, outlet_lon, dem_resolution=30):
+    def stand_in(watershed_geojson, outlet_lat, outlet_lon, dem_resolution=30, delineation_method=None):
         # STAND-IN for the DEM-derived computation (needs the network): a deterministic
         # function of the polygon and outlet it was handed, so distinct inputs give distinct rows.
         seen.append((json.dumps(watershed_geojson, sort_keys=True), outlet_lat, outlet_lon))

@@ -115,7 +115,7 @@ def test_active_feature_geomorphic_uses_its_own_outlet(world, monkeypatch):
     from ai_hydro.mcp.tools_session import register_feature
     seen = []
 
-    def stand_in(watershed_geojson, outlet_lat, outlet_lon, dem_resolution=30):
+    def stand_in(watershed_geojson, outlet_lat, outlet_lon, dem_resolution=30, delineation_method=None):
         seen.append((outlet_lat, outlet_lon))          # STAND-IN for the DEM step
         return HydroResult(data={"DA_km2": 1.0}, meta=HydroMeta(tool="stand_in", version="0", params={}))
 
