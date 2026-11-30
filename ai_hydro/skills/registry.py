@@ -59,10 +59,14 @@ def _lint_skill(meta: dict) -> list[str]:
     errors: list[str] = []
     if not meta.get("name"):
         errors.append("Missing 'name' in frontmatter")
-    if not meta.get("description") or not str(meta["description"]).strip():
-        errors.append("Empty or missing 'description'")
-    if not meta.get("when_to_use") or not str(meta["when_to_use"]).strip():
-        errors.append("Empty or missing 'when_to_use'")
+    for field in ("description", "when_to_use"):
+        value = meta.get(field)
+        if not value:
+            errors.append(f"Empty or missing '{field}'")
+        elif not isinstance(value, str):
+            errors.append(f"'{field}' must be a string")
+        elif not value.strip():
+            errors.append(f"Empty or missing '{field}'")
     if not meta.get("domain"):
         errors.append("Missing 'domain'")
     return errors
@@ -106,9 +110,9 @@ def _load_skills_from_dir(
                 continue
             skills.append({
                 "name": meta["name"],
-                "description": str(meta.get("description", "")).strip(),
+                "description": meta.get("description", "").strip(),
                 "domain": meta.get("domain", "general"),
-                "when_to_use": str(meta.get("when_to_use", "")).strip(),
+                "when_to_use": meta.get("when_to_use", "").strip(),
                 "tools_used": meta.get("tools_used", []),
                 "tags": meta.get("tags", []),
                 "citations": meta.get("citations", []),
@@ -177,6 +181,9 @@ def load_skill(name: str, workspace_dir: str | None = None) -> dict | None:
     return None
 
 
+_SKILL_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+
+
 def save_skill(
     skill_id: str,
     name: str,
@@ -201,8 +208,16 @@ def save_skill(
     import os
     import yaml
 
-    if not skill_id or skill_id in (".", "..") or "/" in skill_id or "\\" in skill_id:
-        return {"success": False, "skill_id": skill_id, "error": f"Invalid skill_id {skill_id!r}"}
+    if not isinstance(skill_id, str) or not _SKILL_ID_RE.fullmatch(skill_id) or ".." in skill_id:
+        return {
+            "success": False,
+            "skill_id": skill_id,
+            "error": (
+                f"Invalid skill_id {skill_id!r}: must match "
+                f"{_SKILL_ID_RE.pattern} (letters, digits, '.', '_', '-'; "
+                "no '..', separators or whitespace)"
+            ),
+        }
 
     skill_dir = _USER_SKILLS_DIR / "agent-created" / skill_id
     skill_path = skill_dir / "SKILL.md"

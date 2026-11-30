@@ -12,6 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`save_skill` validates `skill_id`** against `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` (and no `..`) before touching the disk, returning `success: False` otherwise; MCP-slugified ids still pass. A SKILL.md whose `description` or `when_to_use` is not a string is now skipped with "must be a string" instead of being coerced with `str()`.
 - **`list_skills` reports skipped skills.** The result gains `skipped: [{path, reason}]` (at most 50 entries, reasons truncated to 300 characters) and `n_skipped` (the true count) for SKILL.md files that were found but not listed (no/invalid front-matter, missing `name`/`description`/`when_to_use`/`domain`). Previously they were dropped with only a log warning. Additive; the existing keys are unchanged. New `registry.list_skills_report()` returns `(skills, skipped)`; `registry.list_skills()` is unchanged.
 
 ## [2.12.0] - 2026-11-18

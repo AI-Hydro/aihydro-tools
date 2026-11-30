@@ -97,3 +97,50 @@ def test_failed_save_does_not_clobber_existing(skills_home):
 
 def test_invalid_skill_id_rejected(skills_home):
     assert registry.save_skill("../evil", "e", "d", "b")["success"] is False
+
+
+@pytest.mark.parametrize("bad", ["a..b", " ", "a\x00b", "/etc/passwd", "a/b", "a\\b", "", "..", "-lead", "a b", "x" * 129])
+def test_invalid_ids_rejected_before_mkdir(skills_home, bad):
+    res = registry.save_skill(bad, "n", "d", "b")
+    assert res["success"] is False and "Invalid skill_id" in res["error"]
+    assert not (skills_home / "agent-created").exists()
+
+
+def test_slugified_ids_pass(skills_home):
+    import re
+    slug = re.sub(r"[^a-z0-9]+", "-", "Flood Frequency (Bulletin 17C)!".lower()).strip("-")
+    assert registry.save_skill(slug, "n", "d", "b")["success"] is True
+    assert registry.save_skill("v1.2_x-y", "n", "d", "b")["success"] is True
+
+
+def test_non_string_fields_skipped_with_reason(skills_home):
+    d = skills_home / "manual" / "num"
+    d.mkdir(parents=True)
+    (d / "SKILL.md").write_text(
+        "---\nname: num\ndescription: 123\nwhen_to_use: [a, b]\ndomain: g\n---\nb\n",
+        encoding="utf-8")
+    skills, skipped = registry.list_skills_report()
+    assert skills == []
+    assert "'description' must be a string" in skipped[0]["reason"]
+
+
+def test_skipped_cap_and_reason_truncation(skills_home):
+    from ai_hydro.mcp import tools_skills
+    n = registry._MAX_SKIPPED + 7
+    for i in range(n):
+        d = skills_home / "manual" / f"s{i:03d}"
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text(
+            "---\nname: " + "x" * 1000 + "\ndescription: ''\n---\n", encoding="utf-8")
+    # long reason: invalid YAML with a very long token
+    long = skills_home / "manual" / "zlong"
+    long.mkdir()
+    (long / "SKILL.md").write_text(
+        "---\nname: [" + "a" * 1000 + "\n---\nb\n", encoding="utf-8")
+    _, skipped = registry.list_skills_report()
+    assert len(skipped) == n + 1
+    assert all(len(s["reason"]) <= registry._MAX_REASON_CHARS for s in skipped)
+    fn = getattr(tools_skills.list_skills, "fn", tools_skills.list_skills)
+    out = fn()
+    assert len(out["skipped"]) == registry._MAX_SKIPPED
+    assert out["n_skipped"] == n + 1
