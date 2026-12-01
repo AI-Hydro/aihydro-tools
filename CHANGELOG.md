@@ -6,6 +6,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`save_skill` wrote invalid front-matter and reported success.** The YAML was built from an unquoted f-string plus `dedent`, so two or more `tags`/`tools_used` items shifted the `---` fence off column 0, and a `description` containing `: ` was invalid YAML; the registry linter then silently dropped the skill while `save_skill` returned `success: True` (found in the skills/community scout, 2026-11-30; the `hydro-skill-creator` example reproduced it). Front-matter is now written with `yaml.safe_dump`, re-read through the registry's own parser and linter from a temp file, and moved into place only if it passes. If the linter would skip it, `save_skill` returns `success: False` with the linter's reason and leaves nothing behind (an existing skill of the same id is not overwritten).
+
+### Changed
+
+- **`save_skill` validates `skill_id`** against `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` (and no `..`) before touching the disk, returning `success: False` otherwise; MCP-slugified ids still pass. A SKILL.md whose `description` or `when_to_use` is not a string is now skipped with "must be a string" instead of being coerced with `str()`.
+- **`list_skills` reports skipped skills.** The result gains `skipped: [{path, reason}]` (at most 50 entries, reasons truncated to 300 characters) and `n_skipped` (the true count) for SKILL.md files that were found but not listed (no/invalid front-matter, missing `name`/`description`/`when_to_use`/`domain`). Previously they were dropped with only a log warning. Additive; the existing keys are unchanged. New `registry.list_skills_report()` returns `(skills, skipped)`; `registry.list_skills()` is unchanged.
+
 ## [2.12.0] - 2026-11-18
 
 ### Added
