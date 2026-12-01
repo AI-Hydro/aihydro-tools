@@ -8,6 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`show_html_preview` no longer says agent-written HTML runs cells inline.** The tool description claimed it "executes any .aihydro-cell Python cells inline", but the extension opens a file from a path as a static document (cells run only for a signed Learning Pack module, or a curated marketplace course or module the user has verified and allowed; an agent-written file opened from a path is always static). The description now says so. Text only; no behaviour change.
 - **`save_skill` wrote invalid front-matter and reported success.** The YAML was built from an unquoted f-string plus `dedent`, so two or more `tags`/`tools_used` items shifted the `---` fence off column 0, and a `description` containing `: ` was invalid YAML; the registry linter then silently dropped the skill while `save_skill` returned `success: True` (found in the skills/community scout, 2026-11-30; the `hydro-skill-creator` example reproduced it). Front-matter is now written with `yaml.safe_dump`, re-read through the registry's own parser and linter from a temp file, and moved into place only if it passes. If the linter would skip it, `save_skill` returns `success: False` with the linter's reason and leaves nothing behind (an existing skill of the same id is not overwritten).
 
 ### Changed
